@@ -30,11 +30,12 @@
     <button class="primary" type="submit">Registrar abastecimento</button><p id="recordMsg" class="hint"></p>
    </form>
   </div>
+  <div class="card"><div><h2>Cadastro rápido de empilhadeira</h2><p class="hint">Cadastre e utilize a máquina imediatamente, sem aprovação.</p></div><form id="machineCatalogForm" class="grid"><div class="field"><label for="machineNumber">Número da frota *</label><input id="machineNumber" maxlength="40" placeholder="Ex.: 1025" required></div><div class="field"><label for="machineArea">Área *</label><input id="machineArea" maxlength="80" placeholder="Ex.: Produto Acabado" required></div><div class="field"><label for="machineOrigin">Localização *</label><select id="machineOrigin" required><option value="Operação">Operação</option><option value="Outros locais">Outros locais</option></select></div><div class="field"><label>Equipamento</label><input value="Empilhadeira" disabled></div><div class="actions"><button class="primary" type="submit">Cadastrar empilhadeira</button></div><p id="machineCatalogMsg" class="hint"></p></form></div>
   <div class="card"><div class="row"><div><h2>Movimentações do dia</h2><p id="daySummary" class="hint"></p></div><span id="openBadge" class="badge info">Em andamento</span></div><div id="myRows"></div><div id="closingNotice" class="notice">Fechamento automático: os registros serão bloqueados às 23h56 e o relatório será enviado automaticamente à meia-noite (horário de Brasília). Não é necessário enviar manualmente.</div></div>
  </div>
  <div id="anView" class="hidden stack">
   <div class="grid"><div class="metric"><small>GLP na data selecionada</small><strong id="totalToday">0 kg</strong></div><div class="metric"><small>Abastecimentos na data</small><strong id="countToday">0</strong></div><div class="metric"><small>Relatórios aguardando conferência</small><strong id="pendingCount">0</strong></div><div class="metric"><small>Outros abastecimentos</small><strong id="otherTotal">0 kg</strong></div></div>
-  <div class="card"><div class="row"><div><h2>Cadastro de máquinas</h2><p class="hint">Cadastre o número da máquina e informe se pertence à operação ou a outros locais.</p></div><span class="badge info">Cadastro compartilhado</span></div><form id="machineCatalogForm" class="grid"><div class="field"><label for="machineNumber">Número da máquina *</label><input id="machineNumber" maxlength="40" placeholder="Ex.: 1025" required></div><div class="field"><label for="machineOrigin">Origem da máquina *</label><select id="machineOrigin" required><option value="Operação">Operação</option><option value="Outros locais">Outros locais</option></select></div><div class="actions"><button class="primary" type="submit">Cadastrar máquina</button></div><p id="machineCatalogMsg" class="hint"></p></form><div id="machineCatalogRows"></div><p class="hint">Cadastro compartilhado no Supabase. Alterações disponíveis para usuários autorizados.</p></div>
+  <div class="card"><div class="row"><div><h2>Cadastro de máquinas</h2><p class="hint">Máquinas cadastradas pelos abastecedores e disponíveis para uso imediato.</p></div><span class="badge info">Cadastro compartilhado</span></div><div id="machineCatalogRows"></div><p class="hint">O analista pode acompanhar os cadastros e desativar máquinas quando necessário.</p></div>
   <div class="card"><div class="row"><div><h2>Registros de abastecimento já lançados</h2><p class="hint">Acompanhe os lançamentos gravados, inclusive os que ainda pertencem a relatórios abertos.</p></div><div class="actions"><button type="button" id="refreshLiveRecords">↻ Atualizar registros</button></div></div><div class="grid"><div class="metric"><small>Registros lançados</small><strong id="liveRecordCount">0</strong></div><div class="metric"><small>GLP lançado</small><strong id="liveRecordTotal">0 kg</strong></div></div><p id="liveRecordsSummary" class="hint"></p><div id="liveRecords"></div></div>
   <div class="card"><div class="row"><div><h2>Relatórios recebidos</h2><p class="hint">Abra um relatório para consultar os registros. Selecione os abastecimentos que deseja excluir.</p></div><div class="actions"><button type="button" id="refreshAnalyst">↻ Atualizar painel</button></div></div><div class="grid"><div class="field"><label for="reportDateFilter">Consultar relatório do dia</label><input type="date" id="reportDateFilter"></div></div><p id="reportFilterSummary" class="hint"></p><div id="reports"></div></div>
   <div class="card"><div><h2>Indicadores visuais</h2><p class="hint">Comparação de consumo, intervalos de trabalho e eficiência operacional.</p></div><div id="analystCharts" class="chartgrid"></div></div><div class="card"><div class="row"><div><h2>Alertas e inconsistências por máquina</h2><p class="hint">Sinalizações automáticas para conferência do analista. Não bloqueiam abastecimentos.</p></div><span id="machineAlertCount" class="badge warn">0 alertas</span></div><div id="machineAlerts"></div></div><div class="card"><div><h2>Análise por máquina</h2><p class="hint">Intervalo calculado pela diferença entre leituras consecutivas do horímetro da mesma máquina.</p></div><div id="machineAnalysis"></div></div>
@@ -241,9 +242,9 @@ function renderMachineAnalysis(intervals){
 }
 let machineCatalog=[];let machineAlertStatuses={};
 async function loadMachineCatalog(){
-  const {data,error}=await sb.from('maquinas').select('id,numero,origem,ativo').eq('ativo',true).order('numero');
+  const {data,error}=await sb.from('maquinas').select('id,numero,origem,area,ativo').eq('ativo',true).order('numero');
   if(error)throw error;
-  machineCatalog=(data||[]).map(x=>({id:x.id,number:x.numero,origin:x.origem}));
+  machineCatalog=(data||[]).map(x=>({id:x.id,number:x.numero,origin:x.origem,area:x.area||''}));
   populateMachineSelects();
 }
 function populateMachineSelects(){
@@ -262,17 +263,20 @@ async function renderMachineCatalog(){
   try{await loadMachineCatalog()}catch(err){el.innerHTML='<p class="error">Falha ao carregar máquinas: '+escapeHtml(err.message)+'</p>';return}
   if(!machineCatalog.length){el.innerHTML='<p class="hint">Nenhuma máquina cadastrada ainda.</p>';return}
   const sorted=[...machineCatalog].sort((a,b)=>a.origin.localeCompare(b.origin,'pt-BR')||a.number.localeCompare(b.number,'pt-BR',{numeric:true}));
-  el.innerHTML='<div class="tablewrap"><table><thead><tr><th>Número da máquina</th><th>Origem</th><th>Ação</th></tr></thead><tbody>'+sorted.map(x=>'<tr><td>'+escapeHtml(x.number)+'</td><td>'+escapeHtml(x.origin)+'</td><td><button type="button" data-remove-machine="'+escapeHtml(x.id)+'">Desativar</button></td></tr>').join('')+'</tbody></table></div>';
+  el.innerHTML='<div class="tablewrap"><table><thead><tr><th>Número da frota</th><th>Área</th><th>Equipamento</th><th>Localização</th><th>Ação</th></tr></thead><tbody>'+sorted.map(x=>'<tr><td>'+escapeHtml(x.number)+'</td><td>'+escapeHtml(x.area||'—')+'</td><td>Empilhadeira</td><td>'+escapeHtml(x.origin)+'</td><td><button type="button" data-remove-machine="'+escapeHtml(x.id)+'">Desativar</button></td></tr>').join('')+'</tbody></table></div>';
 }
 $('machineCatalogForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const number=$('machineNumber').value.trim(),origin=$('machineOrigin').value;
-  if(!number){$('machineCatalogMsg').textContent='Informe o número da máquina.';return}
+  const number=$('machineNumber').value.trim(),area=$('machineArea').value.trim(),origin=$('machineOrigin').value;
+  const msg=$('machineCatalogMsg');
+  if(!number||!area){msg.textContent='Informe o número da frota e a área.';return}
   try{
-    const {error}=await sb.from('maquinas').insert({numero:number,origem:origin,criado_por:user.id});
+    const {error}=await sb.from('maquinas').insert({numero:number,origem:origin,area,equipamento:'Empilhadeira',criado_por:user.id});
     if(error)throw error;
-    await renderMachineCatalog();$('machineCatalogForm').reset();$('machineCatalogMsg').textContent='Máquina cadastrada e compartilhada pelo Supabase.';
-  }catch(err){$('machineCatalogMsg').textContent='Não foi possível cadastrar: '+err.message}
+    await loadMachineCatalog();$('machineCatalogForm').reset();msg.textContent='Empilhadeira cadastrada e já disponível para abastecimento.';
+  }catch(err){
+    msg.textContent=err.code==='23505'?'Essa máquina já está cadastrada nessa localização.':'Não foi possível cadastrar: '+err.message;
+  }
 });
 document.addEventListener('click',async e=>{
   const button=e.target.closest('[data-remove-machine]');if(!button)return;
