@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia responsiva — Controle de Abastecimento GLP</title>
+<style>
+:root{color-scheme:dark;--bg:#101613;--card:#18211c;--line:#2a3731;--text:#e7eee9;--muted:#98a89e;--accent:#43b8aa;--accentText:#071b18;--ok:#5cc27b;--warn:#e3a94b;--red:#e7776a;font:15px Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);padding:22px 15px 50px}.wrap{max-width:850px;margin:auto;display:grid;gap:16px}h1{font-size:23px;margin:0}h2{font-size:18px;margin:0}h3{font-size:14px;color:var(--muted);margin:0;text-transform:uppercase;letter-spacing:.05em}p{margin:0}.muted,.hint{color:var(--muted);font-size:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;display:grid;gap:14px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px;min-width:0}label{font-size:13px;color:var(--muted)}input,select{width:100%;min-height:47px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#131c17;color:var(--text);font:inherit}button{border:1px solid var(--line);background:#1b2821;color:var(--text);border-radius:8px;padding:11px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:42px}button.primary{background:var(--accent);border-color:var(--accent);color:var(--accentText)}button:disabled{opacity:.45;cursor:not-allowed}.tabs{display:flex;background:#17211b;border:1px solid var(--line);border-radius:10px;padding:4px}.tabs button{flex:1;border:0;background:transparent}.tabs button.active{background:var(--accent);color:var(--accentText)}.badge{font-size:12px;font-weight:700;padding:5px 9px;border-radius:7px;background:#17301f;color:var(--ok)}.badge.warn{background:#3a2d14;color:var(--warn)}.badge.info{background:#163630;color:var(--accent)}.metric{background:#111a15;border:1px solid var(--line);border-radius:10px;padding:13px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:24px;margin-top:5px}.notice{border:1px solid #66502a;background:#2b2416;color:#f0d49c;padding:12px;border-radius:9px;font-size:13px;line-height:1.5}.success{border:1px solid #285638;background:#14271a;color:#a9e6b8;padding:11px;border-radius:9px;font-size:13px}.error{border:1px solid #8b3434;background:#351b1b;color:#ffb0a8;padding:12px;border-radius:9px;font-size:13px;line-height:1.5}.error strong{display:block;margin-bottom:4px}.field textarea{width:100%;min-height:76px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#131c17;color:var(--text);font:inherit;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:580px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-size:11px;text-transform:uppercase}.hidden{display:none!important}.help{border-left:3px solid var(--accent);padding:8px 11px;background:#13231e;color:#c7d8d0;font-size:13px;line-height:1.5}.chartgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.chartbox{background:#111a15;border:1px solid var(--line);border-radius:10px;padding:13px;display:grid;gap:10px;min-width:0}.charttitle{font-size:13px;font-weight:700}.barrow{display:grid;grid-template-columns:minmax(70px,110px) 1fr auto;gap:8px;align-items:center;font-size:12px}.barlabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.bartrack{height:10px;border-radius:10px;background:#26342c;overflow:hidden}.barfill{height:100%;border-radius:10px;background:var(--accent)}.barvalue{font-variant-numeric:tabular-nums}.chartcanvas{position:relative;height:250px;width:100%}.chartcanvas canvas{width:100%!important;height:100%!important}.chartempty{color:var(--muted);font-size:13px;padding:28px 8px;text-align:center}.foot{font-size:12px;color:var(--muted);text-align:center}.loginbox{max-width:500px;margin:4vh auto}.linkbtn{background:transparent;border:0;color:var(--accent);padding:5px}
+/* Layout responsivo: desktop, tablet e celular */
+html{width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;min-width:0;overflow-x:hidden}
+.wrap{width:min(100%,1100px)}
+.stack{display:grid;gap:16px;min-width:0}
+.card,.metric,.chartbox,.field,.tablewrap{min-width:0}
+.grid>*{min-width:0}
+input,select,textarea,button{max-width:100%}
+.tablewrap{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+table{width:100%}
+@media(max-width:900px){
+  body{padding:18px 14px 36px}
+  .wrap{width:100%;max-width:100%}
+  .chartgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  body{padding:12px 10px 28px}
+  .wrap{gap:12px}
+  .grid,.chartgrid{grid-template-columns:minmax(0,1fr)}
+  .card{padding:14px;border-radius:11px;gap:12px}
+  .row.mobilecol{align-items:stretch;flex-direction:column}
+  .row{gap:8px}
+  .actions{width:100%}
+  .actions button{flex:1 1 auto}
+  h1{font-size:20px}
+  h2{font-size:17px}
+  .metric strong{font-size:22px}
+  .chartcanvas{height:220px}
+  .tablewrap table{min-width:620px}
+  .loginbox{width:100%;max-width:100%;margin:0}
+}
+@media(max-width:420px){
+  body{padding:9px 8px 22px}
+  .card{padding:12px}
+  h1{font-size:18px}
+  h2{font-size:16px}
+  .badge{font-size:11px}
+  input,select,textarea{font-size:16px;min-height:48px}
+  button{min-height:46px;padding:11px 12px}
+  .notice,.success,.error,.help{font-size:12px}
+  .chartcanvas{height:200px}
+}
+</style></head>
+<body><div class="wrap">
+<header class="row"><div><h1>Controle de Abastecimento</h1><p class="muted">GLP · Registro e acompanhamento operacional</p></div><span class="badge info">SISTEMA</span></header>
+<div id="login" class="card loginbox">
+ <div><h2>Acessar sistema</h2><p class="hint">Entre com sua matrícula e senha de acesso.</p></div>
+ <form id="loginForm" class="field"><label for="matricula">Matrícula</label><input id="matricula" inputmode="numeric" autocomplete="username" placeholder="Digite sua matrícula" required><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="Digite sua senha" required><button class="primary" type="submit">Entrar</button><p id="loginError" class="hint"></p></form>
+ <div class="help">Acesse com sua matrícula e senha cadastradas no sistema.</div>
+</div>
+<div id="app" class="hidden">
+ <div class="row"><div><b id="welcome"></b><p id="roleLabel" class="hint"></p></div><button id="logout">Sair</button></div>
+ <div id="abView" class="hidden stack">
+  <div class="card"><div class="row"><div><h2>Novo abastecimento</h2><p class="hint">Preencha os dados e registre. Os campos com * são obrigatórios.</p></div><span id="todayTeam" class="badge info">Equipe e turno</span></div>
+   <form id="recordForm" class="field">
+    <div class="field"><label for="kind">Tipo de registro *</label><select id="kind"><option value="frota">Frota da operação</option><option value="outro">Outro abastecimento (máquina de outro setor)</option></select></div>
+    <div id="frotaFields" class="field"><label for="frota">Máquina cadastrada da operação *</label><select id="frota" required><option value="">Carregando máquinas...</option></select><p class="hint">Selecione uma máquina previamente cadastrada pelo analista.</p></div>
+    <div id="otherFields" class="field hidden"><input id="area" type="hidden" value="Outros locais"><div class="field"><label for="equip">Máquina cadastrada de outros locais *</label><select id="equip" required><option value="">Carregando máquinas...</option></select><p class="hint">Selecione uma máquina previamente cadastrada pelo analista.</p></div></div>
+    <div class="grid"><div class="field"><label for="kg">Cilindro 1 (kg) *</label><input id="kg" type="number" min="0.1" step="0.1" placeholder="Ex.: 29,6" required></div><div class="field"><label for="horimetro">Horímetro *</label><input id="horimetro" type="number" min="0" step="1" placeholder="Ex.: 12549" required></div></div>
+    <div class="grid"><div class="field"><label for="hora">Horário *</label><input id="hora" type="time" required></div><div class="field"><label for="operador">Operador *</label><input id="operador" placeholder="Nome do operador" required></div></div>
+    <div id="timeAlert" class="error hidden" role="alert"><strong>HORÁRIO INCORRETO!</strong><span id="timeAlertText"></span><div class="field" style="margin-top:10px"><label for="timeJustification">Se o horário anterior estiver correto, informe a justificativa para registrar mesmo assim.</label><textarea id="timeJustification" placeholder="Explique por que este abastecimento ocorreu antes do último registro..."></textarea></div></div>
+    <div class="grid"><div class="field"><label>Abastecedor</label><input id="abastecedor" disabled></div><div class="field"><label>Matrícula</label><input id="matriculaLogado" disabled></div></div>
+    <div class="help">A equipe e o turno serão identificados conforme o cadastro e a escala configurada.</div>
+    <button class="primary" type="submit">Registrar abastecimento</button><p id="recordMsg" class="hint"></p>
+   </form>
+  </div>
+  <div class="card"><div><h2>Cadastro rápido de empilhadeira</h2><p class="hint">Cadastre e utilize a máquina imediatamente, sem aprovação.</p></div><form id="machineCatalogForm" class="grid"><div class="field"><label for="machineNumber">Número da frota *</label><input id="machineNumber" maxlength="40" placeholder="Ex.: 1025" required></div><div class="field"><label for="machineArea">Área *</label><input id="machineArea" maxlength="80" placeholder="Ex.: Produto Acabado" required></div><div class="field"><label for="machineOrigin">Localização *</label><select id="machineOrigin" required><option value="Operação">Operação</option><option value="Outros locais">Outros locais</option></select></div><div class="field"><label>Equipamento</label><input value="Empilhadeira" disabled></div><div class="actions"><button class="primary" type="submit">Cadastrar empilhadeira</button></div><p id="machineCatalogMsg" class="hint"></p></form></div>
+  <div class="card"><div class="row"><div><h2>Movimentações do dia</h2><p id="daySummary" class="hint"></p></div><span id="openBadge" class="badge info">Em andamento</span></div><div id="myRows"></div><div id="closingNotice" class="notice">Fechamento automático: os registros serão bloqueados às 23h56 e o relatório será enviado automaticamente à meia-noite (horário de Brasília). Não é necessário enviar manualmente.</div></div>
+ </div>
+ <div id="anView" class="hidden stack">
+  <div class="grid"><div class="metric"><small>GLP na data selecionada</small><strong id="totalToday">0 kg</strong></div><div class="metric"><small>Abastecimentos na data</small><strong id="countToday">0</strong></div><div class="metric"><small>Relatórios aguardando conferência</small><strong id="pendingCount">0</strong></div><div class="metric"><small>Outros abastecimentos</small><strong id="otherTotal">0 kg</strong></div></div>
+  <div class="card"><div class="row"><div><h2>Cadastro de máquinas</h2><p class="hint">Máquinas cadastradas pelos abastecedores e disponíveis para uso imediato.</p></div><span class="badge info">Cadastro compartilhado</span></div><div id="machineCatalogRows"></div><p class="hint">O analista pode acompanhar os cadastros e desativar máquinas quando necessário.</p></div>
+  <div class="card"><div class="row"><div><h2>Registros de abastecimento já lançados</h2><p class="hint">Acompanhe os lançamentos gravados, inclusive os que ainda pertencem a relatórios abertos.</p></div><div class="actions"><button type="button" id="refreshLiveRecords">↻ Atualizar registros</button></div></div><div class="grid"><div class="metric"><small>Registros lançados</small><strong id="liveRecordCount">0</strong></div><div class="metric"><small>GLP lançado</small><strong id="liveRecordTotal">0 kg</strong></div></div><p id="liveRecordsSummary" class="hint"></p><div id="liveRecords"></div></div>
+  <div class="card"><div class="row"><div><h2>Relatórios recebidos</h2><p class="hint">Abra um relatório para consultar os registros. Selecione os abastecimentos que deseja excluir.</p></div><div class="actions"><button type="button" id="refreshAnalyst">↻ Atualizar painel</button></div></div><div class="grid"><div class="field"><label for="reportDateFilter">Consultar relatório do dia</label><input type="date" id="reportDateFilter"></div></div><p id="reportFilterSummary" class="hint"></p><div id="reports"></div></div>
+  <div class="card"><div><h2>Indicadores visuais</h2><p class="hint">Comparação de consumo, intervalos de trabalho e eficiência operacional.</p></div><div id="analystCharts" class="chartgrid"></div></div><div class="card"><div class="row"><div><h2>Alertas e inconsistências por máquina</h2><p class="hint">Sinalizações automáticas para conferência do analista. Não bloqueiam abastecimentos.</p></div><span id="machineAlertCount" class="badge warn">0 alertas</span></div><div id="machineAlerts"></div></div><div class="card"><div><h2>Análise por máquina</h2><p class="hint">Intervalo calculado pela diferença entre leituras consecutivas do horímetro da mesma máquina.</p></div><div id="machineAnalysis"></div></div>
+ </div>
+</div>
+<p class="foot">Controle de Abastecimento GLP · ambiente em implantação · valide permissões e escala com a gestão antes do uso operacional.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+function downloadXlsx(filename, headers, rows, summaryRows) {
+  const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  const col = n => { let s=''; while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)} return s; };
+  const sheetXml = (matrix, isDetail=false) => {
+    const widthCount=Math.max(1,...matrix.map(r=>r.length));
+    const widths=Array.from({length:widthCount},(_,i)=>Math.min(34,Math.max(i===0?30:18,...matrix.map(r=>String(r[i]??'').length+2))));
+    const rowsXml=matrix.map((row,ri)=>{
+      const label=String(row[0]??'');
+      const section=!isDetail&&(label.startsWith('Consumo por ')||label.startsWith('Histórico de consumo'));
+      const header=!isDetail&&String(row[0]??'')==='Categoria';
+      const rowStyle=ri===0?2:(isDetail?3:(section||header?1:(ri>=2&&ri<=14?3:0)));
+      return '<row r="'+(ri+1)+'"'+(ri===0?' ht="30" customHeight="1"':(section||header?' ht="22" customHeight="1"':' ht="20" customHeight="1"'))+'>'+row.map((v,ci)=>{
+      const ref=col(ci+1)+(ri+1), numeric=typeof v==='number'&&Number.isFinite(v);
+      const style=rowStyle;
+      return numeric?'<c r="'+ref+'" s="'+style+'"><v>'+v+'</v></c>':'<c r="'+ref+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
+    }).join('')+'</row>';
+    }).join('');
+    const last=col(widthCount)+Math.max(1,matrix.length);
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rowsXml+'</sheetData>'+(isDetail?'<autoFilter ref="A1:'+last+'"/>':'')+'</worksheet>';
+  };
+  const detailMatrix=[headers,...rows];
+  const summaryMatrix=summaryRows||[['RESUMO GERENCIAL'],['Sem dados']];
+  const files={
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Relatório GLP" sheetId="1" r:id="rId1"/><sheet name="Painel gerencial" sheetId="2" r:id="rId2"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><name val="Aptos"/><color rgb="FF243447"/></font><font><b/><sz val="10"/><name val="Aptos"/><color rgb="FFFFFFFF"/></font><font><b/><sz val="14"/><name val="Aptos Display"/><color rgb="FFFFFFFF"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF1F8"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf xfId="0" fontId="0" fillId="0" borderId="0"/><xf xfId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1"/><xf xfId="0" fontId="2" fillId="2" borderId="0" applyFont="1" applyFill="1"/><xf xfId="0" fontId="0" fillId="3" borderId="0" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+    'xl/worksheets/sheet1.xml':sheetXml(detailMatrix,true),
+    'xl/worksheets/sheet2.xml':(()=>{let xml=sheetXml(summaryMatrix,false);return xml.replace('</sheetData>','</sheetData><mergeCells count="1"><mergeCell ref="A1:B1"/></mergeCells>')})()
+  };
+  const enc=new TextEncoder(),crcTable=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
+  const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+  const chunks=[],central=[];let offset=0;
+  Object.entries(files).forEach(([name,content])=>{const nb=enc.encode(name),data=enc.encode(content),crc=crc32(data),h=new Uint8Array(30+nb.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0,true);v.setUint16(8,0,true);v.setUint16(10,0,true);v.setUint16(12,0,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,nb.length,true);v.setUint16(28,0,true);h.set(nb,30);chunks.push(h,data);const c=new Uint8Array(46+nb.length),d=new DataView(c.buffer);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0,true);d.setUint16(10,0,true);d.setUint16(12,0,true);d.setUint16(14,0,true);d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,nb.length,true);d.setUint16(30,0,true);d.setUint16(32,0,true);d.setUint16(34,0,true);d.setUint16(36,0,true);d.setUint32(38,0,true);d.setUint32(42,offset,true);c.set(nb,46);central.push(c);offset+=h.length+data.length});
+  const centralSize=central.reduce((a,b)=>a+b.length,0),end=new Uint8Array(22),dv=new DataView(end.buffer);dv.setUint32(0,0x06054b50,true);dv.setUint16(4,0,true);dv.setUint16(6,0,true);dv.setUint16(8,central.length,true);dv.setUint16(10,central.length,true);dv.setUint32(12,centralSize,true);dv.setUint32(16,offset,true);dv.setUint16(20,0,true);
+  const blob=new Blob([...chunks,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+// Configuração pública do projeto Supabase. A chave publishable pode ficar no navegador.
+const SUPABASE_URL='https://doghwmsnbughpgimlbzm.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_l3sQ-MS5iXQ4i-zMJBFcMQ_1VIWYanV';
+const LOGIN_FUNCTION_URL=SUPABASE_URL+'/functions/v1/login-por-matricula';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let user=null;let openReport=null;let pendingOriginalTime=null;let selectedRows={};let cachedData={reports:[]};let reportDateFilter='';
+const $=id=>document.getElementById(id);const spParts=()=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));const today=()=>new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});const todayISO=()=>{let d=spParts();return d.year+'-'+d.month+'-'+d.day};const now=()=>{let d=spParts();return d.hour+':'+d.minute};const beforeCutoff=()=>{let d=spParts();return Number(d.hour)<23||(Number(d.hour)===23&&Number(d.minute)<56)};const num=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function scale(team,time){if(!team)throw new Error('Equipe não encontrada no cadastro de colaboradores.');let date=todayISO();if(Number(time.split(':')[0])<6){const d=new Date(date+'T12:00:00-03:00');d.setDate(d.getDate()-1);date=d.toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});}const {data,error}=await sb.rpc('turno_da_equipe',{p_equipe:team,p_data:date});if(error)throw error;const label=data||'Folga';const shift=label==='Manhã'?'Manhã (06h–14h)':label==='Tarde'?'Tarde (14h–22h)':label==='Noite'?'Noite (22h–06h)':'Folga';return{team,shift,raw:label,date}}
+function timeMinutes(value){let p=value.split(':').map(Number);return p[0]*60+p[1]}
+function previousTime(report){if(!report.rows.length)return null;return report.rows[report.rows.length-1].time||null}
+function isEarlierThanPrevious(report,value){let prev=previousTime(report);if(!prev||!value)return false;let current=timeMinutes(value),last=timeMinutes(prev);if(last>=22*60&&current<=2*60)return false;return current<last}
+function mapRow(x){return {id:x.id,kind:x.tipo==='outro'?'outro':'frota',frota:x.frota||'',area:x.area||'',equip:x.equipamento||'',kg:Number(x.kg||0),hor:Math.trunc(Number(x.horimetro||0)),time:String(x.horario||'').slice(0,5),operator:x.operador||'',team:x.equipe||'',shift:x.turno||'',by:x.matricula_abastecedor||'',recordedAt:x.registrado_em||'',originalTime:x.horario_original||null,timeOverrideReason:x.justificativa_horario||'',timeCorrectedAt:x.corrigido_em||null,timeCorrectedBy:x.matricula_correcao||null}}
+function mapReport(r,rows){return {id:r.id,date:r.data_turno?new Date(r.data_turno+'T12:00:00').toLocaleDateString('pt-BR'):today(),dateISO:r.data_turno,status:r.status,owner:r.owner_id,ownerName:r.owner_name||'Relatório geral — todos os abastecedores',sentAt:r.sent_at,checked:!!r.checked,rows:rows.map(mapRow)}}
+async function load(){return cachedData}
+async function refreshData(){let q=sb.from('reports').select('*').order('created_at',{ascending:false});let {data:reports,error}=await q;if(error)throw error;let ids=(reports||[]).map(r=>r.id);let rows=[];if(ids.length){let res=await sb.from('abastecimentos').select('*').in('report_id',ids).order('registrado_em',{ascending:true});if(res.error)throw res.error;rows=res.data||[]}cachedData={reports:(reports||[]).map(r=>mapReport(r,rows.filter(x=>x.report_id===r.id)))};return cachedData}
+async function save(){/* Persistência feita diretamente no Supabase em cada operação. */}
+function currentReport(data){return data.reports.find(x=>x.dateISO===todayISO()&&x.status==='aberta')||null}
+function showLogin(){sb.auth.signOut();$('login').classList.remove('hidden');$('app').classList.add('hidden');$('senha').value='';user=null;cachedData={reports:[]}}
+async function login(m,password){$('loginError').textContent='Validando acesso...';try{let response=await fetch(LOGIN_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({matricula:m,senha:password})});let payload=await response.json();if(!response.ok)throw new Error(payload.error||'Não foi possível entrar.');let {error:sessionError}=await sb.auth.setSession({access_token:payload.access_token,refresh_token:payload.refresh_token});if(sessionError)throw sessionError;let {data:authData,error:authError}=await sb.auth.getUser();if(authError)throw authError;let {data:profile,error:profileError}=await sb.from('profiles').select('id,matricula,nome,role').eq('id',authData.user.id).single();if(profileError)throw profileError;let {data:roster,error:rosterError}=await sb.from('colaboradores').select('equipe,ativo').eq('matricula',String(profile.matricula)).maybeSingle();if(rosterError)throw rosterError;if(profile.role==='abastecedor'&&(!roster||!roster.ativo))throw new Error('Matrícula sem equipe ativa no cadastro de colaboradores.');user={id:profile.id,matricula:String(profile.matricula),name:profile.nome,role:profile.role==='abastecedor'?'ab':'an',label:profile.role==='abastecedor'?'Abastecedor':'Analista',equipe:roster?.equipe||null};await refreshData();if(user.role==='an'&&!reportDateFilter)reportDateFilter=todayISO();$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent='Olá, '+user.name;$('roleLabel').textContent=user.label+' · Matrícula '+user.matricula;$('abView').classList.toggle('hidden',user.role!=='ab');$('anView').classList.toggle('hidden',user.role!=='an');if(user.role==='ab')await renderAb();else await renderAn();$('loginError').textContent=''}catch(e){$('loginError').textContent=e.message||'Falha ao autenticar. Confira matrícula e senha.'}}
+async function ensureCurrentReport(){let d=await load(),r=currentReport(d);if(r)return r;if(!beforeCutoff())throw new Error('Registros encerrados às 23h56. O relatório será enviado automaticamente à meia-noite, no horário de Brasília.');let {data,error}=await sb.rpc('obter_relatorio_diario_glp');if(error)throw error;let mapped=mapReport(data,[]);let index=cachedData.reports.findIndex(x=>x.dateISO===mapped.dateISO);if(index>=0)cachedData.reports[index]=mapped;else cachedData.reports.unshift(mapped);return mapped}
+function validateTime(){let d=cachedData,r=currentReport(d)||{rows:[]},value=$('hora').value,prev=previousTime(r),invalid=isEarlierThanPrevious(r,value);if(invalid&&pendingOriginalTime===null)pendingOriginalTime=value;$('timeAlert').classList.toggle('hidden',!invalid);$('timeJustification').required=invalid;$('timeAlertText').textContent=invalid?'O horário informado ('+value+') é anterior ao último abastecimento registrado ('+prev+'). Corrija o horário ou informe uma justificativa para manter esse horário.':' ';if(!invalid)$('timeJustification').value='';return invalid}
+async function accessWindow(team){
+  const parts=spParts(),today=parts.year+'-'+parts.month+'-'+parts.day;
+  const yesterdayDate=new Date(today+'T12:00:00Z');yesterdayDate.setUTCDate(yesterdayDate.getUTCDate()-1);
+  const yesterday=yesterdayDate.toISOString().slice(0,10),minutes=Number(parts.hour)*60+Number(parts.minute);
+  const [t,y]=await Promise.all([
+    sb.rpc('turno_da_equipe',{p_equipe:team,p_data:today}),
+    sb.rpc('turno_da_equipe',{p_equipe:team,p_data:yesterday})
+  ]);
+  if(t.error)throw t.error;if(y.error)throw y.error;
+  const todayShift=t.data||'Folga',yesterdayShift=y.data||'Folga';
+  let shift='Folga',date=today,allowed=false,early=false;
+  if(todayShift==='Manhã'&&minutes>=345&&minutes<840){shift=todayShift;allowed=true;early=minutes<360}
+  else if(todayShift==='Tarde'&&minutes>=825&&minutes<1320){shift=todayShift;allowed=true;early=minutes<840}
+  else if(todayShift==='Noite'&&minutes>=1305){shift=todayShift;allowed=true;early=minutes<1320}
+  else if(yesterdayShift==='Noite'&&minutes<360){shift='Noite';date=yesterday;allowed=true}
+  return{allowed,early,shift,date,minutes};
+}
+async function renderAb(){
+  if(!user||user.role!=='ab')return;
+  const access=await accessWindow(user.equipe);
+  if(!access.allowed){showLogin();$('loginError').textContent='Sua sessão foi encerrada porque o horário de acesso da sua equipe terminou.';return}
+  await loadMachineCatalog();populateMachineSelects();
+  const locked=!beforeCutoff(),r=null;
+  $('hora').value=now();
+  const shiftLabel=access.shift==='Manhã'?'Manhã (06h–14h)':access.shift==='Tarde'?'Tarde (14h–22h)':access.shift==='Noite'?'Noite (22h–06h)':'Folga';
+  let report=null;
+  if(!access.early&&!locked){try{report=await ensureCurrentReport()}catch(err){throw err}}
+  pendingOriginalTime=null;
+  $('abastecedor').value=user.name;$('matriculaLogado').value=user.matricula;
+  $('todayTeam').textContent='Equipe '+user.equipe+' · '+shiftLabel;
+  $('daySummary').textContent=(report?report.rows.length:0)+' registros · '+num(report?report.rows.reduce((a,x)=>a+x.kg,0):0)+' kg';
+  $('openBadge').textContent=access.early?'Aguardando início do turno':locked?'Preparado para fechamento':(report&&report.status==='aberta'?'Em andamento':'Fechado');
+  $('recordForm').querySelectorAll('input,select,button').forEach(x=>x.disabled=locked||access.early||!report||report.status!=='aberta');
+  if(access.early)$('recordMsg').textContent='Acesso antecipado liberado. O formulário será habilitado no início do turno.';
+  else if(!locked)$('recordMsg').textContent='';
+  $('closingNotice').textContent=access.early?'Seu acesso está liberado antecipadamente. Os registros serão habilitados no início do turno.':locked?'Registros encerrados às 23h56. O relatório será enviado automaticamente à meia-noite (horário de Brasília).':'Fechamento automático: os registros serão bloqueados às 23h56 e o relatório será enviado automaticamente à meia-noite (horário de Brasília).';
+  $('myRows').innerHTML=tableRows(report?report.rows:[]);
+}
+function tableRows(rows,reportId,selectable=false){if(!rows.length)return '<p class="hint">Nenhum abastecimento registrado ainda.</p>';return '<div class="tablewrap"><table><thead><tr>'+(selectable?'<th>Excluir</th>':'')+'<th>Tipo / identificação</th><th>GLP</th><th>Horímetro</th><th>Hora</th><th>Operador</th><th>Equipe</th><th>Turno</th></tr></thead><tbody>'+rows.map((x,i)=>'<tr>'+(selectable?'<td><input type="checkbox" aria-label="Selecionar registro" style="width:auto;min-height:auto" data-select-row="'+reportId+'" data-row-index="'+i+'" '+(selectedRows[reportId+'|'+i]?'checked':'')+'></td>':'')+'<td>'+escapeHtml(x.kind==='frota'?'Frota '+x.frota:x.area+' · '+x.equip)+'</td><td>'+num(x.kg)+' kg</td><td>'+num(x.hor)+'</td><td>'+escapeHtml(x.time)+(x.originalTime&&x.originalTime!==x.time?'<br><small class="muted">Corrigido de '+escapeHtml(x.originalTime)+' · '+escapeHtml(x.timeCorrectedAt?new Date(x.timeCorrectedAt).toLocaleString('pt-BR'):'')+' · matrícula '+escapeHtml(x.timeCorrectedBy||'')+'</small>':x.timeOverrideReason?'<br><small class="muted">Mantido com justificativa: '+escapeHtml(x.timeOverrideReason)+' · matrícula '+escapeHtml(x.by||'')+'</small>':'')+'</td><td>'+escapeHtml(x.operator)+'</td><td>'+escapeHtml(x.team)+'</td><td>'+escapeHtml(x.shift)+'</td></tr>').join('')+'</tbody></table></div>'}
+let analystChartInstances=[];
+function groupedConsumption(rows,keyFn){const sums={};rows.forEach(x=>{const label=String(keyFn(x)||'Não informado');sums[label]=(sums[label]||0)+Number(x.kg||0)});return Object.entries(sums).sort((a,b)=>b[1]-a[1]).slice(0,10)}
+function machineLabel(x){return x.kind==='frota'?'Frota '+(x.frota||'Sem identificação'):(x.area||'Outro setor')+' · '+(x.equip||'Sem identificação')}
+function calculateMachineIntervals(rows){
+  const groups={};
+  rows.forEach(x=>{const key=machineLabel(x);(groups[key]??=[]).push(x)});
+  const result=[];
+  Object.entries(groups).forEach(([machine,items])=>{
+    items.sort((a,b)=>String(a.dateISO||'').localeCompare(String(b.dateISO||''))||String(a.time||'').localeCompare(String(b.time||'')));
+    let previous=null;
+    items.forEach(x=>{
+      const reading=Math.trunc(Number(x.hor));
+      if(previous && Number.isFinite(reading) && Number.isFinite(Number(previous.hor))){
+        const hours=reading-Number(previous.hor),origin=x.kind==='frota'?'Operação':'Outros locais';
+        result.push({machine,origin,date:x.date||x.dateISO||'',dateISO:x.dateISO||'',time:x.time||'',previousHor:Math.trunc(Number(previous.hor)),currentHor:reading,hours,kg:Number(x.kg||0),kgPerHour:hours>0?Number(x.kg||0)/hours:null});
+      }
+      if(Number.isFinite(reading)) previous=x;
+    });
+  });
+  return result;
+}
+function renderRealCharts(rows,intervals){
+  analystChartInstances.forEach(c=>c.destroy());analystChartInstances=[];
+  const groups=[
+    {id:'chartFleet',title:'Consumo por máquina / identificação',type:'bar',key:machineLabel,horizontal:true},
+    {id:'chartTeam',title:'Consumo por equipe',type:'bar',key:x=>x.team||'Não informada'},
+    {id:'chartShift',title:'Consumo por turno',type:'bar',key:x=>x.shift||'Não informado'},
+    {id:'chartOperator',title:'Consumo por operador',type:'bar',key:x=>x.operator||'Não informado',horizontal:true}
+  ];
+  groups.forEach(g=>{
+    const el=$(g.id),parent=el.parentElement,data=groupedConsumption(rows,g.key);
+    if(!data.length){parent.innerHTML='<div class="charttitle">'+g.title+'</div><div class="chartempty">Sem abastecimentos neste filtro de data.</div>';return}
+    const labels=data.map(x=>x[0]),values=data.map(x=>x[1]);
+    analystChartInstances.push(new Chart(el,{type:'bar',data:{labels,datasets:[{label:'GLP (kg)',data:values,backgroundColor:'#43b8aa',borderColor:'#43b8aa',borderWidth:1,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:g.horizontal?'y':'x',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+num(ctx.parsed.x??ctx.parsed.y)+' kg'}}},scales:{x:{beginAtZero:true,ticks:{color:'#98a89e',callback:v=>v+' kg'},grid:{color:'rgba(152,168,158,.12)'}},y:{ticks:{color:'#cbd8d0'},grid:{display:false}}}}}));
+  });
+  const intervalEl=$('chartIntervals'), intervalParent=intervalEl.parentElement;
+  const valid=intervals.filter(x=>x.hours>0).sort((a,b)=>b.hours-a.hours).slice(0,10);
+  if(valid.length){
+    analystChartInstances.push(new Chart(intervalEl,{type:'bar',data:{labels:valid.map(x=>x.machine),datasets:[{label:'Horas entre abastecimentos',data:valid.map(x=>x.hours),backgroundColor:'#e3a94b',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+num(ctx.parsed.x)+' h'}}},scales:{x:{beginAtZero:true,ticks:{color:'#98a89e',callback:v=>v+' h'},grid:{color:'rgba(152,168,158,.12)'}},y:{ticks:{color:'#cbd8d0'},grid:{display:false}}}}}));
+  } else intervalParent.innerHTML='<div class="charttitle">Horas entre abastecimentos</div><div class="chartempty">Ainda não há duas leituras válidas da mesma máquina no histórico consultado.</div>';
+}
+const MACHINE_ALERT_STATUS_KEY='glp_machine_alert_status_v1';
+async function loadMachineAlertStatuses(){const {data,error}=await sb.from('alertas_maquinas').select('chave,status');if(error)throw error;machineAlertStatuses=Object.fromEntries((data||[]).map(x=>[x.chave,x.status]));}
+function machineAlertKey(a){return [a.type,a.machine,a.dateISO,a.time,a.previousHor,a.currentHor].join('|')}
+function renderMachineAlerts(intervals){
+  const el=$('machineAlerts'),countEl=$('machineAlertCount');if(!el)return;
+  const alerts=[];
+  intervals.forEach(x=>{
+    if(x.currentHor<0)alerts.push({...x,type:'horimetro_negativo',title:'Leitura de horímetro inválida',detail:'O horímetro atual está negativo.'});
+    if(x.hours<0)alerts.push({...x,type:'horimetro_regressivo',title:'Horímetro menor que a leitura anterior',detail:'A leitura atual está '+num(Math.abs(x.hours))+' h abaixo da anterior. Conferir possível erro de digitação ou equipamento.'});
+    else if(x.hours===0)alerts.push({...x,type:'horimetro_sem_avanco',title:'Horímetro sem avanço',detail:'A leitura atual é igual à anterior. Conferir o registro e a condição da máquina.'});
+    else if(x.hours<1)alerts.push({...x,type:'pouco_tempo',title:'Abastecimento com pouco tempo rodado',detail:'Intervalo de '+num(x.hours)+' h desde a leitura anterior. Referência mínima de análise: 1 h.'});
+    if(x.hours>(x.origin==='Operação'?3:5))alerts.push({...x,type:'muito_tempo',title:'Intervalo acima da referência',detail:'Intervalo de '+num(x.hours)+' h. Referência: até '+(x.origin==='Operação'?'3':'5')+' h para esta origem.'});
+  });
+  const shortByMachine={};intervals.filter(x=>x.hours>0&&x.hours<1).forEach(x=>{shortByMachine[x.machine]=(shortByMachine[x.machine]||0)+1});
+  Object.entries(shortByMachine).filter(([,n])=>n>=2).forEach(([machine])=>{
+    const latest=intervals.filter(x=>x.machine===machine&&x.hours>0&&x.hours<1).slice(-1)[0];
+    alerts.push({...latest,type:'recorrencia_curta',title:'Abastecimentos recorrentes em intervalos curtos',detail:'Foram identificados '+shortByMachine[machine]+' intervalos abaixo de 1 h para esta máquina na data consultada.'});
+  });
+  const unique=[...new Map(alerts.map(a=>[machineAlertKey(a),a])).values()],statuses=machineAlertStatuses;
+  countEl.textContent=unique.length+' alerta(s)';countEl.className='badge '+(unique.length?'warn':'');
+  if(!unique.length){el.innerHTML='<p class="success">Nenhum alerta identificado para a data selecionada com os dados disponíveis.</p>';return}
+  const order={horimetro_negativo:0,horimetro_regressivo:1,horimetro_sem_avanco:2,recorrencia_curta:3,pouco_tempo:4,muito_tempo:5};
+  unique.sort((a,b)=>(order[a.type]??9)-(order[b.type]??9)||String(a.machine).localeCompare(String(b.machine),'pt-BR'));
+  el.innerHTML=unique.map(a=>{
+    const key=machineAlertKey(a),status=statuses[key]||'Pendente',critical=a.type.startsWith('horimetro_');
+    return '<div class="chartbox" style="margin-bottom:10px"><div class="row"><div><b>'+escapeHtml(a.machine)+'</b><p class="hint">'+escapeHtml(a.origin)+' · '+escapeHtml(a.date)+' '+escapeHtml(a.time||'')+'</p></div><span class="badge '+(critical?'warn':'info')+'">'+escapeHtml(a.title)+'</span></div><p class="hint">'+escapeHtml(a.detail)+'</p><div class="grid"><div class="field"><label>Status da análise</label><select data-alert-status="'+escapeHtml(key)+'"><option'+(status==='Pendente'?' selected':'')+'>Pendente</option><option'+(status==='Em verificação'?' selected':'')+'>Em verificação</option><option'+(status==='Justificado'?' selected':'')+'>Justificado</option><option'+(status==='Inconsistência confirmada'?' selected':'')+'>Inconsistência confirmada</option></select></div><div class="field"><label>Leituras de horímetro</label><input disabled value="Anterior: '+escapeHtml(a.previousHor)+' · Atual: '+escapeHtml(a.currentHor)+'"></div></div></div>';
+  }).join('');
+}
+document.addEventListener('change',async e=>{
+  const select=e.target.closest('[data-alert-status]');if(!select)return;
+  try{const {error}=await sb.from('alertas_maquinas').upsert({chave:select.dataset.alertStatus,status:select.value,atualizado_por:user.id,atualizado_em:new Date().toISOString()},{onConflict:'chave'});if(error)throw error;machineAlertStatuses[select.dataset.alertStatus]=select.value;}catch(err){alert('Não foi possível salvar o status do alerta: '+err.message);}
+});
+function renderMachineAnalysis(intervals){
+  const el=$('machineAnalysis');
+  if(!intervals.length){el.innerHTML='<p class="hint">Sem dados suficientes. São necessárias pelo menos duas leituras de horímetro da mesma máquina.</p>';return}
+  const byMachine={};intervals.forEach(x=>(byMachine[x.machine]??=[]).push(x));
+  const summary=Object.entries(byMachine).map(([machine,items])=>({machine,count:items.length,avg:items.reduce((a,x)=>a+x.hours,0)/items.length}));
+  const classify=x=>{
+    if(x.origin==='Operação'){
+      if(x.hours<1)return {label:'Abaixo da referência (1–3 h)',status:'Atenção'};
+      if(x.hours<=3)return {label:'Dentro da referência (1–3 h)',status:'Dentro da referência'};
+      return {label:'Acima de 3 h',status:'Verificar'};
+    }
+    if(x.hours<=5)return {label:'Até 5 h',status:'Dentro da referência'};
+    return {label:'Acima de 5 h',status:'Verificar'};
+  };
+  const operation=intervals.filter(x=>x.origin==='Operação'),other=intervals.filter(x=>x.origin==='Outros locais');
+  const countStatus=arr=>({ok:arr.filter(x=>classify(x).status==='Dentro da referência').length,review:arr.filter(x=>classify(x).status!=='Dentro da referência').length});
+  const opCount=countStatus(operation),otherCount=countStatus(other);
+  const summaryHtml='<div class="grid"><div class="metric"><small>Operação · referência de 1 a 3 h</small><strong>'+opCount.ok+' / '+operation.length+'</strong><small>'+opCount.review+' intervalo(s) para verificar</small></div><div class="metric"><small>Outros locais · referência até 5 h</small><strong>'+otherCount.ok+' / '+other.length+'</strong><small>'+otherCount.review+' intervalo(s) para verificar</small></div></div>';
+  const rowsHtml=intervals.map(x=>{const c=classify(x);return '<tr><td>'+escapeHtml(x.machine)+'</td><td>'+escapeHtml(x.origin)+'</td><td>'+escapeHtml(x.date)+'</td><td>'+num(x.previousHor)+' h</td><td>'+num(x.currentHor)+' h</td><td><b>'+num(x.hours)+' h</b></td><td>'+escapeHtml(c.label)+'</td><td><span class="badge '+(c.status==='Dentro da referência'?'':'warn')+'">'+c.status+'</span></td><td>'+num(x.kg)+' kg</td><td>'+(x.kgPerHour===null?'—':num(x.kgPerHour)+' kg/h')+'</td></tr>'}).join('');
+  el.innerHTML='<p class="hint">Critérios de referência separados pela origem da máquina</p>'+summaryHtml+'<div class="tablewrap"><table><thead><tr><th>Máquina</th><th>Origem</th><th>Data</th><th>Horímetro anterior</th><th>Horímetro atual</th><th>Horas trabalhadas</th><th>Faixa</th><th>Avaliação</th><th>GLP no abastecimento</th><th>Consumo médio (kg/h)</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div><p class="hint">Operação: intervalo de 1 a 3 h como referência; abaixo de 1 h ou acima de 3 h sinaliza para conferência. Outros locais: até 5 h como referência; acima de 5 h sinaliza para conferência. Esses alertas são apenas indicativos para análise do analista: não bloqueiam abastecimentos e não confirmam falha. Máquinas de outros setores podem ter ciclos diferentes.</p><p class="hint">Média de intervalo por máquina: '+summary.map(x=>escapeHtml(x.machine)+': <b>'+num(x.avg)+' h</b>').join(' · ')+'</p><p class="hint">O indicador kg/h é uma estimativa de GLP abastecido dividido pelas horas desde a leitura anterior; não representa medição direta do consumo real durante todo o intervalo.</p>';
+}
+let machineCatalog=[];let machineAlertStatuses={};
+async function loadMachineCatalog(){
+  const {data,error}=await sb.from('maquinas').select('id,numero,origem,area,ativo').eq('ativo',true).order('numero');
+  if(error)throw error;
+  machineCatalog=(data||[]).map(x=>({id:x.id,number:x.numero,origin:x.origem,area:x.area||''}));
+  populateMachineSelects();
+}
+function populateMachineSelects(){
+  const operationSelect=$('frota'),otherSelect=$('equip');
+  if(!operationSelect||!otherSelect)return;
+  const previousOperation=operationSelect.value,previousOther=otherSelect.value;
+  const operationMachines=machineCatalog.filter(x=>x.origin==='Operação');
+  const otherMachines=machineCatalog.filter(x=>x.origin==='Outros locais');
+  operationSelect.innerHTML='<option value="">Selecione a máquina...</option>'+operationMachines.map(x=>'<option value="'+escapeHtml(x.number)+'">'+escapeHtml(x.number)+'</option>').join('');
+  otherSelect.innerHTML='<option value="">Selecione a máquina...</option>'+otherMachines.map(x=>'<option value="'+escapeHtml(x.number)+'">'+escapeHtml(x.number)+'</option>').join('');
+  if(operationMachines.some(x=>x.number===previousOperation))operationSelect.value=previousOperation;
+  if(otherMachines.some(x=>x.number===previousOther))otherSelect.value=previousOther;
+}
+async function renderMachineCatalog(){
+  const el=$('machineCatalogRows');if(!el)return;
+  try{await loadMachineCatalog()}catch(err){el.innerHTML='<p class="error">Falha ao carregar máquinas: '+escapeHtml(err.message)+'</p>';return}
+  if(!machineCatalog.length){el.innerHTML='<p class="hint">Nenhuma máquina cadastrada ainda.</p>';return}
+  const sorted=[...machineCatalog].sort((a,b)=>a.origin.localeCompare(b.origin,'pt-BR')||a.number.localeCompare(b.number,'pt-BR',{numeric:true}));
+  el.innerHTML='<div class="tablewrap"><table><thead><tr><th>Número da frota</th><th>Área</th><th>Equipamento</th><th>Localização</th><th>Ação</th></tr></thead><tbody>'+sorted.map(x=>'<tr><td>'+escapeHtml(x.number)+'</td><td>'+escapeHtml(x.area||'—')+'</td><td>Empilhadeira</td><td>'+escapeHtml(x.origin)+'</td><td><button type="button" data-remove-machine="'+escapeHtml(x.id)+'">Desativar</button></td></tr>').join('')+'</tbody></table></div>';
+}
+$('machineCatalogForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const number=$('machineNumber').value.trim(),area=$('machineArea').value.trim(),origin=$('machineOrigin').value;
+  const msg=$('machineCatalogMsg');
+  if(!number||!area){msg.textContent='Informe o número da frota e a área.';return}
+  try{
+    const {error}=await sb.from('maquinas').insert({numero:number,origem:origin,area,equipamento:'Empilhadeira',criado_por:user.id});
+    if(error)throw error;
+    await loadMachineCatalog();$('machineCatalogForm').reset();msg.textContent='Empilhadeira cadastrada e já disponível para abastecimento.';
+  }catch(err){
+    msg.textContent=err.code==='23505'?'Essa máquina já está cadastrada nessa localização.':'Não foi possível cadastrar: '+err.message;
+  }
+});
+document.addEventListener('click',async e=>{
+  const button=e.target.closest('[data-remove-machine]');if(!button)return;
+  try{const {error}=await sb.from('maquinas').update({ativo:false}).eq('id',button.dataset.removeMachine);if(error)throw error;await renderMachineCatalog();$('machineCatalogMsg').textContent='Máquina desativada no cadastro compartilhado.'}catch(err){$('machineCatalogMsg').textContent='Falha ao desativar: '+err.message}
+});
+
+async function renderAn(){
+  await renderMachineCatalog();
+  await loadMachineAlertStatuses();
+  let d=cachedData;
+  if(!reportDateFilter)reportDateFilter=todayISO();
+  let allReports=d.reports.filter(r=>r.status!=='aberta').sort((a,b)=>(b.dateISO||'').localeCompare(a.dateISO||''));
+  let reports=allReports.filter(r=>r.dateISO===reportDateFilter);
+  let selectedRowsForDate=reports.flatMap(r=>r.rows);
+  const liveReports=d.reports.filter(r=>r.dateISO===reportDateFilter).sort((a,b)=>(b.dateISO||'').localeCompare(a.dateISO||''));
+  const liveRows=liveReports.flatMap(r=>r.rows.map(x=>({...x,reportStatus:r.status,reportOwner:r.ownerName,reportDate:r.date}))).sort((a,b)=>(b.recordedAt||'').localeCompare(a.recordedAt||''));
+  $('liveRecordCount').textContent=liveRows.length;
+  $('liveRecordTotal').textContent=num(liveRows.reduce((a,x)=>a+x.kg,0))+' kg';
+  $('liveRecordsSummary').textContent='Exibindo lançamentos de '+new Date(reportDateFilter+'T12:00:00').toLocaleDateString('pt-BR')+'. Relatórios abertos aparecem aqui antes de serem recebidos para conferência.';
+  $('liveRecords').innerHTML=liveRows.length?'<div class="tablewrap"><table><thead><tr><th>Horário</th><th>Identificação</th><th>GLP</th><th>Horímetro</th><th>Operador</th><th>Equipe</th><th>Turno</th><th>Abastecedor</th><th>Relatório</th></tr></thead><tbody>'+liveRows.map(x=>'<tr><td>'+escapeHtml(x.time)+'</td><td>'+escapeHtml(x.kind==='frota'?'Frota '+x.frota:x.equip)+'</td><td>'+num(x.kg)+' kg</td><td>'+num(x.hor)+'</td><td>'+escapeHtml(x.operator)+'</td><td>'+escapeHtml(x.team)+'</td><td>'+escapeHtml(x.shift)+'</td><td>'+escapeHtml(x.by)+'</td><td><span class="badge '+(x.reportStatus==='aberta'?'warn':'info')+'">'+(x.reportStatus==='aberta'?'Aberto':'Fechado')+'</span></td></tr>').join('')+'</tbody></table></div>':'<p class="hint">Nenhum abastecimento lançado nesta data.</p>';
+  $('reportDateFilter').value=reportDateFilter;
+  $('reportFilterSummary').textContent='Exibindo somente os relatórios de '+new Date(reportDateFilter+'T12:00:00').toLocaleDateString('pt-BR')+'.';
+  $('totalToday').textContent=num(selectedRowsForDate.reduce((a,x)=>a+x.kg,0))+' kg';
+  $('countToday').textContent=selectedRowsForDate.length;
+  $('pendingCount').textContent=reports.filter(r=>!r.checked).length;
+  $('otherTotal').textContent=num(selectedRowsForDate.filter(x=>x.kind==='outro').reduce((a,x)=>a+x.kg,0))+' kg';
+  $('reports').innerHTML=reports.length?reports.map(r=>'<div class="card"><div class="row"><div><b>Relatório de '+r.date+'</b><p class="hint">Enviado por '+escapeHtml(r.ownerName)+' · '+r.rows.length+' registros · '+num(r.rows.reduce((a,x)=>a+x.kg,0))+' kg</p></div><span class="badge '+(r.checked?'':'warn')+'">'+(r.checked?'Conferido':'Pendente')+'</span></div><div class="actions"><button data-open="'+r.id+'">'+(openReport===r.id?'Ocultar':'Ver relatório')+'</button>'+(r.checked?'':'<button class="primary" data-check="'+r.id+'">Marcar como conferido</button>')+'<button data-export="'+r.id+'">Baixar Excel (.xlsx)</button></div>'+(openReport===r.id?'<p class="hint">Selecione os abastecimentos que deseja excluir.</p><button data-delete-selected="'+r.id+'">Excluir selecionados</button>'+tableRows(r.rows,r.id,true):'')+'</div>').join(''):'<p class="hint">Nenhum relatório enviado nesta data.</p>';
+  let chartRows=selectedRowsForDate;
+  $('analystCharts').innerHTML='<div class="chartbox"><div class="charttitle">Consumo por máquina / identificação</div><div class="chartcanvas"><canvas id="chartFleet"></canvas></div></div><div class="chartbox"><div class="charttitle">Consumo por equipe</div><div class="chartcanvas"><canvas id="chartTeam"></canvas></div></div><div class="chartbox"><div class="charttitle">Consumo por turno</div><div class="chartcanvas"><canvas id="chartShift"></canvas></div></div><div class="chartbox"><div class="charttitle">Consumo por operador</div><div class="chartcanvas"><canvas id="chartOperator"></canvas></div></div><div class="chartbox"><div class="charttitle">Horas entre abastecimentos</div><div class="chartcanvas"><canvas id="chartIntervals"></canvas></div></div>';
+  let allMachineRows=allReports.flatMap(rep=>rep.rows.map(x=>({...x,date:rep.date,dateISO:rep.dateISO})));
+  let intervals=calculateMachineIntervals(allMachineRows);
+  let visibleIntervals=intervals.filter(x=>x.dateISO===reportDateFilter);
+  renderMachineAlerts(visibleIntervals);renderMachineAnalysis(visibleIntervals);renderRealCharts(chartRows,visibleIntervals);
+}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();login($('matricula').value.trim(),$('senha').value)});$('logout').addEventListener('click',showLogin);$('reportDateFilter').addEventListener('change',e=>{reportDateFilter=e.target.value||todayISO();openReport=null;renderAn().catch(err=>alert('Falha ao carregar painel: '+err.message))});$('refreshLiveRecords').addEventListener('click',async()=>{try{await refreshData();await renderAn()}catch(e){alert('Erro ao atualizar registros: '+e.message)}});$('refreshAnalyst').addEventListener('click',async()=>{try{await refreshData();await renderAn();alert('Painel atualizado com os dados do Supabase.')}catch(e){alert('Erro ao atualizar: '+e.message)}});
+setInterval(()=>{if(user&&user.role==='ab')renderAb().catch(err=>console.error(err));else if(user&&user.role==='an')refreshData().then(()=>renderAn()).catch(err=>console.error('Falha na atualização automática do painel:',err))},30000);
+$('kind').addEventListener('change',()=>{let other=$('kind').value==='outro';$('frotaFields').classList.toggle('hidden',other);$('otherFields').classList.toggle('hidden',!other);$('frota').required=!other;$('equip').required=other});$('kind').dispatchEvent(new Event('change'));populateMachineSelects();$('hora').addEventListener('input',validateTime);
+$('recordForm').addEventListener('submit',async e=>{e.preventDefault();try{if(!beforeCutoff())throw new Error('Prazo encerrado às 23h56. Aguarde o fechamento automático à meia-noite.');const currentShift=await scale(user.equipe,$('hora').value);if(currentShift.raw==='Folga')throw new Error('Sua equipe está de folga nesta data. Registro não permitido.');let r=await ensureCurrentReport();if(r.status!=='aberta')return;let time=$('hora').value;let horInput=$('horimetro');horInput.value=String(Math.trunc(Number(horInput.value)));let invalidTime=isEarlierThanPrevious(r,time),justification=$('timeJustification').value.trim();if(invalidTime&&pendingOriginalTime===null)pendingOriginalTime=time;if(invalidTime&&!justification){$('timeAlert').classList.remove('hidden');$('timeJustification').focus();$('recordMsg').textContent='Corrija o horário ou informe uma justificativa para continuar.';return}let sc=await scale(user.equipe,time),kind=$('kind').value;let row={report_id:r.id,tipo:kind,frota:kind==='frota'?$('frota').value.trim():null,area:kind==='outro'?$('area').value:null,equipamento:kind==='outro'?$('equip').value.trim():null,kg:Number($('kg').value),horimetro:Number($('horimetro').value),horario:time+':00',operador:$('operador').value.trim(),equipe:user.equipe,turno:sc.raw,matricula_abastecedor:user.matricula,horario_original:invalidTime?time+':00':(pendingOriginalTime&&pendingOriginalTime!==time?pendingOriginalTime+':00':null),justificativa_horario:invalidTime?justification:null,registrado_em:new Date().toISOString(),corrigido_em:!invalidTime&&pendingOriginalTime&&pendingOriginalTime!==time?new Date().toISOString():null,matricula_correcao:!invalidTime&&pendingOriginalTime&&pendingOriginalTime!==time?user.matricula:null};if((kind==='frota'&&!row.frota)||(kind==='outro'&&!row.equipamento)||!(row.kg>0)||!(row.horimetro>=0)||!time||!row.operador){$('recordMsg').textContent='Confira os campos obrigatórios.';return}let {error}=await sb.from('abastecimentos').insert(row);if(error)throw error;await refreshData();e.target.reset();$('kind').value='frota';$('kind').dispatchEvent(new Event('change'));$('recordMsg').textContent=invalidTime?'Abastecimento registrado com justificativa de horário.':'Abastecimento registrado no Supabase.';$('timeAlert').classList.add('hidden');$('timeJustification').value='';pendingOriginalTime=null;await renderAb()}catch(err){$('recordMsg').textContent='Não foi possível registrar: '+err.message}});
+
+document.addEventListener('change',e=>{let c=e.target.closest('[data-select-row]');if(!c)return;let k=c.dataset.selectRow+'|'+c.dataset.rowIndex;if(c.checked)selectedRows[k]=true;else delete selectedRows[k]});
+document.addEventListener('click',async e=>{let del=e.target.closest('[data-delete-selected]');if(del){let reportId=del.dataset.deleteSelected,r=cachedData.reports.find(x=>x.id===reportId);if(!r)return;let indexes=Object.keys(selectedRows).filter(k=>k.startsWith(reportId+'|')).map(k=>Number(k.split('|')[1]));if(!indexes.length){alert('Selecione pelo menos um registro.');return}if(!confirm('Excluir '+indexes.length+' registro(s) selecionado(s)? Esta ação não poderá ser desfeita.'))return;try{let ids=indexes.map(i=>r.rows[i]?.id).filter(Boolean);let {error}=await sb.from('abastecimentos').delete().in('id',ids);if(error)throw error;Object.keys(selectedRows).filter(k=>k.startsWith(reportId+'|')).forEach(k=>delete selectedRows[k]);await refreshData();await renderAn();alert(ids.length+' registro(s) excluído(s).')}catch(err){alert('Falha ao excluir: '+err.message)}return}let b=e.target.closest('button');if(!b)return;if(b.dataset.open){openReport=openReport===b.dataset.open?null:b.dataset.open;renderAn().catch(err=>alert('Falha ao abrir relatório: '+err.message))}if(b.dataset.check){{try{let {error}=await sb.from('reports').update({checked:true,checked_at:new Date().toISOString()}).eq('id',b.dataset.check);if(error)throw error;await refreshData();renderAn()}catch(err){alert('Falha ao marcar como conferido: '+err.message)}}}if(b.dataset.export){
+  let r=cachedData.reports.find(x=>x.id===b.dataset.export);
+  if(r){
+    // Resolve as matrículas dos abastecedores para exibir nomes no Excel.
+    const operatorIds=[...new Set(r.rows.map(x=>String(x.by||'')).filter(Boolean))];
+    const operatorNames={};
+    if(operatorIds.length){
+      const {data:profiles}=await sb.from('profiles').select('matricula,nome').in('matricula',operatorIds);
+      (profiles||[]).forEach(p=>{if(p.matricula&&p.nome)operatorNames[String(p.matricula)]=p.nome});
+      const missingIds=operatorIds.filter(id=>!operatorNames[id]);
+      if(missingIds.length){
+        const {data:collaborators}=await sb.from('colaboradores').select('matricula,nome').in('matricula',missingIds);
+        (collaborators||[]).forEach(p=>{if(p.matricula&&p.nome)operatorNames[String(p.matricula)]=p.nome});
+      }
+    }
+    const columns=[
+      ['Data',x=>r.date],
+      ['Tipo',x=>x.kind==='frota'?'Frota':'Outro'],
+      ['Frota',x=>x.frota],
+      ['Área',x=>x.area],
+      ['Máquina',x=>x.equip],
+      ['GLP kg',x=>Number(x.kg)],
+      ['Horímetro',x=>Math.trunc(Number(x.hor))],
+      ['Horário',x=>x.time],
+      ['Operador',x=>x.operator],
+      ['Equipe',x=>x.team],
+      ['Turno',x=>x.shift],
+      ['Abastecedor',x=>operatorNames[String(x.by)]||String(x.by||'Não identificado')],
+      ['Horário original',x=>x.originalTime||''],
+      ['Justificativa horário',x=>x.timeOverrideReason||''],
+      ['Data/hora do registro',x=>x.recordedAt?new Date(x.recordedAt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'medium'}):''],
+      ['Data/hora da correção',x=>x.timeCorrectedAt||''],
+      ['Matrícula da correção',x=>x.timeCorrectedBy||'']
+    ];
+    // Remove colunas que estejam vazias em todas as linhas do relatório.
+    const activeColumns=columns.filter(([header,getValue])=>
+      r.rows.some(x=>{
+        const value=getValue(x);
+        return value!==null && value!==undefined && String(value).trim()!=='';
+      })
+    );
+    const headers=activeColumns.map(([header])=>header);
+    const allMachineRows=cachedData.reports.flatMap(rep=>rep.rows.map(x=>({...x,date:rep.date,dateISO:rep.dateISO})));
+    const intervals=calculateMachineIntervals(allMachineRows);
+    const intervalByCurrent=new Map(intervals.map(x=>[x.machine+'|'+x.date+'|'+x.currentHor,{hours:x.hours,kgPerHour:x.kgPerHour,previousHor:x.previousHor}]));
+    headers.push('Horímetro anterior (h)','Horas entre abastecimentos (h)','Estimativa GLP (kg/h)');
+    const rows=r.rows.map(x=>{const base=activeColumns.map(([header,getValue])=>getValue(x));const match=intervalByCurrent.get(machineLabel(x)+'|'+r.date+'|'+Math.trunc(Number(x.hor)));return base.concat(match?[match.previousHor,match.hours,match.kgPerHour]:[null,null,null]);});
+    const totalKg=r.rows.reduce((a,x)=>a+Number(x.kg||0),0);
+    const avgKg=r.rows.length?totalKg/r.rows.length:0;
+    const uniqueIds=new Set(r.rows.map(x=>x.kind==='frota'?'Frota '+(x.frota||''):(x.area||'')+' '+(x.equip||'')));
+    const summaryRows=Array.from({length:18},()=>[]);
+    const put=(row,col,value)=>{while(summaryRows.length<row)summaryRows.push([]);summaryRows[row-1][col-1]=value};
+    put(1,1,'PAINEL GERENCIAL | CONTROLE DE ABASTECIMENTO GLP');
+    put(2,1,'Resumo executivo do relatório');
+    const group=(arr,keyFn)=>{const sums={};arr.forEach(x=>{const k=String(keyFn(x)||'Não informado');sums[k]=(sums[k]||0)+Number(x.kg||0)});return Object.entries(sums).sort((a,b)=>b[1]-a[1])};
+    const byMachine=group(r.rows,x=>x.kind==='frota'?'Frota '+(x.frota||'Sem identificação'):'Outro setor · '+(x.area||'')+' '+(x.equip||''));
+    const byTeam=group(r.rows,x=>x.team||'Não informada');
+    const byShift=group(r.rows,x=>x.shift||'Não informado');
+    const byOperator=group(r.rows,x=>x.operator||'Não informado');
+    [
+      ['Data do relatório',r.date],
+      ['Status da conferência',r.checked?'Conferido':'Pendente'],
+      ['Consumo total de GLP (kg)',totalKg],
+      ['Quantidade de abastecimentos',r.rows.length],
+      ['Média por abastecimento (kg)',avgKg],
+      ['Máquinas / identificações distintas',uniqueIds.size],
+      ['Registros de frota',r.rows.filter(x=>x.kind==='frota').length],
+      ['Registros de outros setores',r.rows.filter(x=>x.kind==='outro').length],
+      ['Maior consumo por máquina',byMachine[0]?byMachine[0][0]+' · '+num(byMachine[0][1])+' kg':'Sem dados'],
+      ['Equipe com maior consumo',byTeam[0]?byTeam[0][0]+' · '+num(byTeam[0][1])+' kg':'Sem dados'],
+      ['Turno com maior consumo',byShift[0]?byShift[0][0]+' · '+num(byShift[0][1])+' kg':'Sem dados'],
+      ['Operador com maior consumo',byOperator[0]?byOperator[0][0]+' · '+num(byOperator[0][1])+' kg':'Sem dados']
+    ].forEach((v,i)=>{put(i+3,1,v[0]);put(i+3,2,v[1])});
+    const groups=[
+      {title:'Consumo por frota / identificação',col:1,values:byMachine},
+      {title:'Consumo por equipe',col:4,values:byTeam},
+      {title:'Consumo por turno',col:1,values:byShift},
+      {title:'Consumo por operador',col:4,values:byOperator}
+    ];
+    let groupRow=16;
+    groups.forEach(g=>{
+      put(groupRow,1,g.title);
+      put(groupRow+1,1,'Categoria');put(groupRow+1,2,'Consumo GLP (kg)');
+      g.values.forEach((v,i)=>{put(groupRow+2+i,1,v[0]);put(groupRow+2+i,2,v[1])});
+      groupRow+=Math.max(3,g.values.length+2)+1;
+    });
+    const daily={};cachedData.reports.filter(x=>x.rows&&x.rows.length).forEach(rep=>{const day=rep.date||rep.dateISO||'Data não informada';daily[day]=(daily[day]||0)+rep.rows.reduce((sum,x)=>sum+Number(x.kg||0),0)});
+    const dailyEntries=Object.entries(daily).sort((a,b)=>{const da=a[0].split('/').reverse().join('-'),db=b[0].split('/').reverse().join('-');return da.localeCompare(db)});
+    const dailyStart=groupRow+1;
+    put(dailyStart,1,'Histórico de consumo total de GLP por dia');put(dailyStart+1,1,'Data');put(dailyStart+1,2,'GLP total (kg)');
+    dailyEntries.forEach((v,i)=>{put(dailyStart+2+i,1,v[0]);put(dailyStart+2+i,2,v[1])});
+    downloadXlsx('Relatorio_GLP_'+r.date.replaceAll('/','-')+'.xlsx',headers,rows,summaryRows);
+  }
+}});
+// Restaura sessão já autenticada, se houver.
+(async()=>{try{let {data}=await sb.auth.getSession();if(data.session){let {data:u}=await sb.auth.getUser();let {data:p}=await sb.from('profiles').select('id,matricula,nome,role').eq('id',u.user.id).single();if(p){let {data:roster,error:rosterError}=await sb.from('colaboradores').select('equipe,ativo').eq('matricula',String(p.matricula)).maybeSingle();if(rosterError)throw rosterError;if(p.role==='abastecedor'&&(!roster||!roster.ativo))throw new Error('Matrícula sem equipe ativa no cadastro de colaboradores.');user={id:p.id,matricula:String(p.matricula),name:p.nome,role:p.role==='abastecedor'?'ab':'an',label:p.role==='abastecedor'?'Abastecedor':'Analista',equipe:roster?.equipe||null};await refreshData();if(user.role==='an'&&!reportDateFilter)reportDateFilter=todayISO();$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent='Olá, '+user.name;$('roleLabel').textContent=user.label+' · Matrícula '+user.matricula;$('abView').classList.toggle('hidden',user.role!=='ab');$('anView').classList.toggle('hidden',user.role!=='an');if(user.role==='ab')await renderAb();else await renderAn()}}}catch(e){console.error(e)}})();
+
+})();
+</script></body></html>
